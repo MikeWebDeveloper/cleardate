@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { baseUrl } from "@/lib/site";
+import { COUNTRY_SLUGS } from "@/data/holidays";
 import { processCountryPairs } from "@/data/processes";
 
 /**
@@ -25,6 +26,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 1,
   };
 
+  // Country-index pages (the /[country] hub listing that country's deadlines).
+  // Same source as their generateStaticParams (COUNTRY_SLUGS), so the sitemap
+  // can never drift from the actually-generated routes.
+  const countries: MetadataRoute.Sitemap = COUNTRY_SLUGS.map((country) => ({
+    url: `${origin}/${country}`,
+    lastModified: LAST_MODIFIED,
+    changeFrequency: "monthly",
+    priority: 0.9,
+  }));
+
   const pages: MetadataRoute.Sitemap = processCountryPairs().map(
     ({ country, process }) => ({
       url: `${origin}/${country}/${process}`,
@@ -34,5 +45,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })
   );
 
-  return [home, ...pages];
+  return [home, ...countries, ...pages];
 }

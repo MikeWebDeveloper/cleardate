@@ -33,6 +33,36 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   };
 }
 
+/**
+ * CollectionPage node for a country index page that lists the named-deadline
+ * calculators available for that country. The ItemList restates only what's on
+ * the page (the same links to /[country]/[process]) — no invented facts.
+ */
+export function collectionPageJsonLd(args: {
+  name: string;
+  description: string;
+  url: string;
+  items: { name: string; url: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: args.name,
+    description: args.description,
+    url: `${SITE.url}${args.url}`,
+    isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: args.items.map((it, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: it.name,
+        url: `${SITE.url}${it.url}`,
+      })),
+    },
+  };
+}
+
 /** WebApplication node for a process × country page (a free calculator). */
 export function calculatorJsonLd(process: Process, country: Country) {
   return {

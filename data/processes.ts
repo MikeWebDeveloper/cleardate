@@ -207,6 +207,16 @@ export function processCountryPairs(): { process: string; country: string }[] {
   );
 }
 
+/**
+ * The processes whose copy is genuinely applicable to a given country/scope —
+ * i.e. the rows of the grid that exist for that country. Preserves PROCESSES
+ * order so listings are stable. Drives the per-country index page and its
+ * generateStaticParams, so it can never list a process that 404s.
+ */
+export function processesForCountry(countrySlug: string): Process[] {
+  return PROCESSES.filter((p) => p.availableCountries.includes(countrySlug));
+}
+
 // Build-time guard: every process must reference only known countries, have a
 // positive offset, a valid dayType, and non-empty applicability + copy.
 import { COUNTRY_SLUGS } from "./holidays";
