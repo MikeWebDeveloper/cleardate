@@ -329,6 +329,18 @@ export function getCountry(slug: string): Country | undefined {
   return COUNTRIES.find((c) => c.slug === slug);
 }
 
+/**
+ * The most recent `verifiedAt` ISO date across the whole dataset. Used to anchor
+ * site-wide freshness signals (e.g. `dateModified` in JSON-LD, sitemap
+ * `lastModified`) to REAL data-verification dates rather than the build clock —
+ * so a no-content rebuild never churns freshness or misleads crawlers. Derived
+ * from the data, so it can never drift from what the pages actually hold.
+ */
+export const LATEST_VERIFIED_AT: string = COUNTRIES.reduce(
+  (latest, c) => (c.verifiedAt > latest ? c.verifiedAt : latest),
+  COUNTRIES[0]?.verifiedAt ?? ""
+);
+
 // --- Build-time data-integrity guard (honesty enforced at compile/build) ------
 // Throws if the dataset drifts into an unsafe shape. Integrity is checked at
 // build, not hoped for at runtime.

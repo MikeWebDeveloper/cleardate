@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { jsonLdScript, websiteJsonLd } from "@/lib/jsonld";
+import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +24,12 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLdScript(organizationJsonLd()),
+          }}
         />
         <header className="site-header">
           <Link href="/" className="brand">

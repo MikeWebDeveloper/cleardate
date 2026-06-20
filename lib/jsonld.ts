@@ -3,8 +3,16 @@
 // copy shown on the page. Answer-engine friendly, never fabricated.
 
 import { SITE } from "./site";
-import type { Country } from "@/data/holidays";
+import { LATEST_VERIFIED_AT, type Country } from "@/data/holidays";
 import type { Process } from "@/data/processes";
+
+/**
+ * Freshness anchor for all `dateModified` fields. Anchored to the real
+ * dataset-verification date (the latest `verifiedAt` across the holiday data),
+ * NEVER the build clock — a no-content rebuild must not churn freshness signals
+ * or mislead crawlers. Moves only when the underlying data is re-verified.
+ */
+const DATE_MODIFIED = LATEST_VERIFIED_AT;
 
 /** FAQPage node for a process × country page. */
 export function faqJsonLd(qa: { q: string; a: string }[]) {
@@ -43,6 +51,8 @@ export function collectionPageJsonLd(args: {
   description: string;
   url: string;
   items: { name: string; url: string }[];
+  /** Optional override; defaults to the dataset's latest verifiedAt. */
+  dateModified?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -50,6 +60,8 @@ export function collectionPageJsonLd(args: {
     name: args.name,
     description: args.description,
     url: `${SITE.url}${args.url}`,
+    // Freshness anchored to real data-verification, never the build clock.
+    dateModified: args.dateModified ?? DATE_MODIFIED,
     isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
     mainEntity: {
       "@type": "ItemList",
@@ -72,6 +84,9 @@ export function calculatorJsonLd(process: Process, country: Country) {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Any",
     description: process.blurb,
+    // Freshness anchored to THIS country's real holiday-data verification date,
+    // never the build clock — honest to the data actually shown on this page.
+    dateModified: country.verifiedAt,
     offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
   };
 }
@@ -83,6 +98,36 @@ export function websiteJsonLd() {
     name: SITE.name,
     url: SITE.url,
     description: SITE.description,
+    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    // Freshness anchored to real data-verification, never the build clock.
+    dateModified: DATE_MODIFIED,
+  };
+}
+
+/**
+ * Organization entity node — the top AEO lever: makes the brand a resolvable,
+ * named entity for answer engines (Organization + sameAs). The `sameAs` targets
+ * are OWNER-GATED placeholders: Mike supplies the real LinkedIn / Crunchbase /
+ * Wikidata / X URLs for The Company before launch. Until then we emit an empty
+ * `sameAs` so we never assert a profile that doesn't exist (honesty rule). The
+ * entity itself (name/url/description) is real and safe to ship now.
+ */
+export function organizationJsonLd() {
+  // OWNER-GATED: replace with The Company's real profile URLs (Mike's call).
+  // Kept empty rather than fabricated so no false identity is claimed.
+  const sameAs: string[] = [
+    // "https://www.linkedin.com/company/<the-company>",
+    // "https://www.crunchbase.com/organization/<the-company>",
+    // "https://x.com/<the-company>",
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 
