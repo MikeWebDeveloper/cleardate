@@ -28,7 +28,9 @@ export default function HomePage() {
         public-holiday dataset — and shows its working: the exact weekends and
         holidays it skipped, or for calendar-day deadlines, whether the date
         lands on a non-working day. It is honest about which deadlines are{" "}
-        <strong>business days</strong> and which are <strong>calendar days</strong>.
+        <strong>business days</strong>, which are <strong>calendar days</strong>,
+        and which are only an <strong>estimate</strong> (a published typical
+        timeframe, not a fixed deadline).
       </p>
 
       <h2>Common deadlines</h2>
@@ -39,8 +41,15 @@ export default function HomePage() {
               <Link href={`/${p.availableCountries[0]}/${p.slug}`}>
                 {p.question}
               </Link>
-              <span className="mode-badge" data-mode={p.dayType}>
-                {p.dayType === "calendar" ? "Calendar days" : "Business days"}
+              <span
+                className="mode-badge"
+                data-mode={p.isEstimate ? "estimate" : p.dayType}
+              >
+                {p.isEstimate
+                  ? "Estimate"
+                  : p.dayType === "calendar"
+                  ? "Calendar days"
+                  : "Business days"}
               </span>
             </div>
             <p>{p.blurb}</p>

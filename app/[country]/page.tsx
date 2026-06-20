@@ -106,8 +106,15 @@ export default async function CountryIndexPage({
               <Link href={`/${c.slug}/${p.slug}`}>
                 {p.question} ({c.shortName})
               </Link>
-              <span className="mode-badge" data-mode={p.dayType}>
-                {p.dayType === "calendar" ? "Calendar days" : "Business days"}
+              <span
+                className="mode-badge"
+                data-mode={p.isEstimate ? "estimate" : p.dayType}
+              >
+                {p.isEstimate
+                  ? "Estimate"
+                  : p.dayType === "calendar"
+                  ? "Calendar days"
+                  : "Business days"}
               </span>
             </div>
             <p>{p.blurb}</p>

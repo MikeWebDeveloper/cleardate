@@ -32,6 +32,23 @@ export type Process = {
    * calendar-day legal deadline up as a business-day count.
    */
   dayType: DayType;
+  /**
+   * HONESTY CRUX #2: is this a FIXED rule with a real deadline (a statutory
+   * cooling-off window, a contractual notice period, a bank clearing cycle), or
+   * is it only a published *typical timeframe / target* with no hard date
+   * (passport processing, tax-refund payout)?
+   *
+   * When `isEstimate` is true we MUST NOT present the output as "the deadline"
+   * or "ends on" — these processes are quoted by the authority in weeks as a
+   * target, not a guaranteed countable date. The UI/JSON-LD/copy call it an
+   * estimate ("expect it around…"), never a deadline or guarantee, and we
+   * deliberately count it in CALENDAR days because a "≈3 weeks" target is
+   * calendar-week shaped, not a clean business-day SLA.
+   *
+   * Fixed-rule processes (cooling-off, notice, cheque/card/delivery SLAs) leave
+   * this undefined/false.
+   */
+  isEstimate?: boolean;
   /** One-line summary for cards + meta description. */
   blurb: string;
   /** Honest explainer paragraph(s). */
@@ -133,18 +150,22 @@ export const PROCESSES: Process[] = [
   },
   {
     slug: "tax-refund-arrives",
-    question: "When will my tax refund arrive?",
-    shortName: "Tax refund",
-    offset: 10,
-    dayType: "business",
+    question: "Roughly when might my tax refund arrive?",
+    shortName: "Tax refund (estimate)",
+    // Quoted by tax authorities as "around two weeks" — a calendar-week TARGET,
+    // not a countable business-day SLA. So we count calendar days and label it
+    // an estimate, never a deadline. (≈2 weeks = 14 calendar days.)
+    offset: 14,
+    dayType: "calendar",
+    isEstimate: true,
     blurb:
-      "An online tax-return refund is commonly processed within around two working weeks (about ten business days), once approved.",
+      "An online tax-return refund is typically quoted as arriving in around two weeks once approved — an ESTIMATE, not a fixed deadline, and only after your return is processed and any checks clear.",
     explainer: [
-      "Tax authorities quote refund timeframes in working days once a return is processed and any checks are clear. We use roughly ten business days as a typical, widely-published window for an online return paid to a bank account — paper returns and ones that need extra checks take longer.",
-      "Weekends and public holidays are not processing days, so a refund approved just before a holiday period takes longer to reach your account than the raw day count suggests.",
+      "This is not a fixed legal deadline — it is a rough, widely-published guide. Tax authorities describe online-refund timeframes as 'around a couple of weeks' once a return is processed and any checks are clear; there is no guaranteed countable date. We show roughly two weeks (14 calendar days) purely as a planning estimate. Paper returns, and any return flagged for security or eligibility checks, take longer — sometimes much longer.",
+      "Because this is an estimate of an elapsed-time target, we count plain calendar days rather than pretending it is a precise business-day SLA. Treat the date as 'expect it around here', not 'it will arrive by'.",
     ],
     caveat:
-      "Typical timeframe only. Your tax authority's actual processing time — and any security or eligibility checks on your return — are what apply. This is not tax advice.",
+      "Estimate only — NOT a deadline or guarantee. Your return must be processed first, and your tax authority's actual processing time (plus any checks) is what applies. This is not tax advice.",
     availableCountries: [
       "uk",
       "uk-scotland",
@@ -157,18 +178,22 @@ export const PROCESSES: Process[] = [
   },
   {
     slug: "passport-renewal-arrives",
-    question: "When will my renewed passport arrive?",
-    shortName: "Passport renewal",
-    offset: 15,
-    dayType: "business",
+    question: "Roughly when might my renewed passport arrive?",
+    shortName: "Passport renewal (estimate)",
+    // HM Passport Office quotes "up to around 3 weeks" as a service TARGET that
+    // moves with demand — calendar weeks, not a business-day count. So: calendar
+    // days, labelled an estimate. (≈3 weeks = 21 calendar days.)
+    offset: 21,
+    dayType: "calendar",
+    isEstimate: true,
     blurb:
-      "A standard UK passport renewal is officially quoted as up to about three weeks (around fifteen business days), though many are faster.",
+      "A standard UK passport renewal is officially quoted as taking up to around three weeks — an ESTIMATE that changes with demand, not a guaranteed delivery date.",
     explainer: [
-      "HM Passport Office advises allowing up to around three weeks for a standard online renewal. We express that as roughly fifteen business days from when your application is being processed, skipping UK weekends and bank holidays which are not processing days.",
-      "This is the standard service, not the urgent/fast-track options. Times rise at busy periods, and your application only starts being processed once any required documents have been received.",
+      "This is not a fixed deadline — it is HM Passport Office's published guide time for the standard (non-urgent) online service, and it moves with demand. Always use the live timeframe shown when you actually apply. We show roughly three weeks (21 calendar days) only as a rough planning estimate.",
+      "Because the official figure is an elapsed-weeks target, we count plain calendar days, not business days — quoting it as a precise business-day count would imply accuracy that doesn't exist. Your application also only starts being processed once any required documents have been received, and busy periods push the real time out further.",
     ],
     caveat:
-      "Typical/official guidance only, for the standard (non-urgent) service. Always use the live timeframe shown when you apply — it changes with demand. Not a guarantee.",
+      "Estimate only — NOT a deadline or guarantee, and for the standard (non-urgent) service. Always rely on the live timeframe shown when you apply; it changes with demand.",
     availableCountries: ["uk", "uk-scotland", "uk-northern-ireland"],
   },
   {

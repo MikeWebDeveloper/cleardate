@@ -229,13 +229,80 @@ test("addCalendarDays: refuses out-of-coverage results", () => {
 
 // --- Process data integrity --------------------------------------------------
 
-test("processes: calendar-day processes are honestly flagged", () => {
+// Lock the day-basis of EVERY process so a future edit can't silently turn a
+// calendar-day legal deadline (or an estimate) back into a business-day count.
+// This is the YMYL correctness invariant the deep-dive flagged.
+const EXPECTED_DAY_BASIS: Record<
+  string,
+  { dayType: "business" | "calendar"; isEstimate: boolean }
+> = {
+  // Fixed working-day SLAs — genuinely business-day.
+  "bank-transfer-clears": { dayType: "business", isEstimate: false },
+  "card-refund-arrives": { dayType: "business", isEstimate: false },
+  "standard-delivery-arrives": { dayType: "business", isEstimate: false },
+  // Fixed CALENDAR-day legal deadlines — never business-day.
+  "cooling-off-period-ends": { dayType: "calendar", isEstimate: false },
+  "notice-period-ends": { dayType: "calendar", isEstimate: false },
+  // Published typical timeframes / targets — ESTIMATES, not deadlines, counted
+  // in calendar days and never presented as a precise business-day SLA.
+  "tax-refund-arrives": { dayType: "calendar", isEstimate: true },
+  "passport-renewal-arrives": { dayType: "calendar", isEstimate: true },
+};
+
+test("processes: every process has a locked, correct day-basis classification", () => {
+  // Every process must be in the expectation map, and vice versa — so adding a
+  // new process forces an explicit calendar-vs-business-vs-estimate decision.
+  assert.deepEqual(
+    PROCESSES.map((p) => p.slug).sort(),
+    Object.keys(EXPECTED_DAY_BASIS).sort()
+  );
+  for (const p of PROCESSES) {
+    const expected = EXPECTED_DAY_BASIS[p.slug];
+    assert.equal(p.dayType, expected.dayType, `${p.slug} dayType`);
+    assert.equal(!!p.isEstimate, expected.isEstimate, `${p.slug} isEstimate`);
+  }
+});
+
+test("processes: estimates are always calendar-day (never a false business-day SLA)", () => {
+  for (const p of PROCESSES) {
+    if (p.isEstimate) {
+      assert.equal(
+        p.dayType,
+        "calendar",
+        `${p.slug} is an estimate so must count calendar days, not business days`
+      );
+    }
+  }
+});
+
+test("processes: cooling-off is calendar-day and NOT offered where the right doesn't exist (e.g. AU)", () => {
   const cooling = PROCESSES.find((p) => p.slug === "cooling-off-period-ends")!;
   assert.equal(cooling.dayType, "calendar");
-  const notice = PROCESSES.find((p) => p.slug === "notice-period-ends")!;
-  assert.equal(notice.dayType, "calendar");
-  const refund = PROCESSES.find((p) => p.slug === "card-refund-arrives")!;
-  assert.equal(refund.dayType, "business");
+  assert.equal(cooling.isEstimate ?? false, false);
+  // Australia has no general change-of-mind cooling-off right — the page must
+  // not exist for AU.
+  assert.equal(
+    cooling.availableCountries.includes("au"),
+    false,
+    "AU must not have a cooling-off page — no general right exists"
+  );
+});
+
+test("processes: estimate copy never asserts a fixed deadline/guarantee", () => {
+  for (const p of PROCESSES) {
+    if (!p.isEstimate) continue;
+    const haystack = (p.blurb + " " + p.caveat).toLowerCase();
+    assert.ok(
+      haystack.includes("estimate"),
+      `${p.slug} copy should call itself an estimate`
+    );
+    assert.ok(
+      /not a (fixed )?(deadline|guarantee)/.test(haystack) ||
+        haystack.includes("not a deadline") ||
+        haystack.includes("not a guarantee"),
+      `${p.slug} copy should disclaim that it is not a deadline/guarantee`
+    );
+  }
 });
 
 test("processes: every availableCountry resolves to a real scope", () => {

@@ -144,6 +144,12 @@ h2 {
   color: var(--cal);
   border: 1px solid color-mix(in srgb, var(--cal) 30%, transparent);
 }
+.calc-mode[data-mode="estimate"],
+.mode-badge[data-mode="estimate"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
 .calc-hint {
   margin: 0.4rem 0 0;
   font-size: 0.8rem;
@@ -208,6 +214,10 @@ h2 {
 .calc-flag--ok {
   background: var(--ok-soft);
   color: var(--ok);
+}
+.calc-flag--estimate {
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 .calc-holidays {
   margin: 0.4rem 0 0;

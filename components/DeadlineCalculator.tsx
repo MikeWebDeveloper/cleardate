@@ -31,11 +31,19 @@ export function DeadlineCalculator({
   offset,
   label,
   dayType,
+  isEstimate = false,
 }: {
   country: SerializableCountry;
   offset: number;
   label: string;
   dayType: DayType;
+  /**
+   * When true, this is a published typical timeframe / target (passport, tax
+   * refund) — NOT a fixed deadline. We frame the output as "expect around…",
+   * never "ends on", and never show a next-working-day "use this for the
+   * deadline" note, because there is no legal deadline to anchor.
+   */
+  isEstimate?: boolean;
 }) {
   const [start, setStart] = useState<string>(() => {
     // Default to today, but clamp into coverage so the first render is valid.
@@ -74,8 +82,15 @@ export function DeadlineCalculator({
         <label className="calc-label" htmlFor="start">
           Start date
         </label>
-        <span className="calc-mode" data-mode={dayType}>
-          {dayType === "calendar" ? "Calendar days" : "Business days"}
+        <span
+          className="calc-mode"
+          data-mode={isEstimate ? "estimate" : dayType}
+        >
+          {isEstimate
+            ? "Estimate · calendar days"
+            : dayType === "calendar"
+            ? "Calendar days"
+            : "Business days"}
         </span>
       </div>
       <input
@@ -94,7 +109,11 @@ export function DeadlineCalculator({
         <div className="calc-answer" role="status" aria-live="polite">
           <p className="calc-headline">
             <strong>{label}</strong>{" "}
-            {dayType === "calendar" ? "ends on" : "falls on"}{" "}
+            {isEstimate
+              ? "— expect it around"
+              : dayType === "calendar"
+              ? "ends on"
+              : "falls on"}{" "}
             <strong>{formatLong(result.result)}</strong>
             <button
               type="button"
@@ -105,7 +124,20 @@ export function DeadlineCalculator({
             </button>
           </p>
 
-          {dayType === "calendar" ? (
+          {isEstimate ? (
+            <div className="calc-detail">
+              <p>
+                About {offset} calendar day{offset === 1 ? "" : "s"} after{" "}
+                {formatLong(start)} — a rough, published typical timeframe, not a
+                deadline or guarantee. The real time depends on processing and any
+                checks, and can be longer.
+              </p>
+              <p className="calc-flag calc-flag--estimate">
+                Treat this as &ldquo;expect it around here&rdquo;, not &ldquo;it
+                will arrive by&rdquo;. There is no fixed date to anchor to.
+              </p>
+            </div>
+          ) : dayType === "calendar" ? (
             <div className="calc-detail">
               <p>
                 {offset} calendar day{offset === 1 ? "" : "s"} after{" "}

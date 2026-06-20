@@ -25,8 +25,12 @@ export default async function Image({
   const p = getProcess(process);
 
   const question = c && p ? `${p.question} (${c.shortName})` : SITE.tagline;
-  const mode =
-    p?.dayType === "calendar" ? "Calendar days" : "Business days";
+  const isEstimate = !!p?.isEstimate;
+  const mode = isEstimate
+    ? "Estimate · not a deadline"
+    : p?.dayType === "calendar"
+    ? "Calendar days"
+    : "Business days";
 
   return new ImageResponse(
     (
@@ -87,8 +91,16 @@ export default async function Image({
               display: "flex",
               padding: "10px 22px",
               borderRadius: 999,
-              background: p?.dayType === "calendar" ? "#221c33" : "#16202f",
-              color: p?.dayType === "calendar" ? "#b9a3ef" : "#6ea0ff",
+              background: isEstimate
+                ? "#2c2415"
+                : p?.dayType === "calendar"
+                ? "#221c33"
+                : "#16202f",
+              color: isEstimate
+                ? "#e0b24a"
+                : p?.dayType === "calendar"
+                ? "#b9a3ef"
+                : "#6ea0ff",
               fontWeight: 700,
             }}
           >

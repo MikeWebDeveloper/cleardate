@@ -30,13 +30,18 @@ export async function generateMetadata({
   const p = getProcess(process);
   if (!c || !p) return {};
   const dayWord = p.dayType === "calendar" ? "calendar" : "business";
-  const mechanism =
-    p.dayType === "calendar"
+  const mechanism = p.isEstimate
+    ? `a rough estimate of about ${p.offset} calendar days — a typical timeframe, not a deadline or guarantee.`
+    : p.dayType === "calendar"
       ? `${p.offset} calendar days — every day counts, with the next ${c.shortName} working day flagged.`
       : `${p.offset} business days, skipping ${c.shortName} weekends and public holidays.`;
   const path = `/${c.slug}/${p.slug}`;
-  const title = `${p.question} (${c.shortName})`;
-  const description = `${p.blurb} Work it out for any start date — ${mechanism} Counted in ${dayWord} days against verified ${c.shortName} holiday data.`;
+  const title = p.isEstimate
+    ? `${p.question} (${c.shortName}) — typical timeframe, not a deadline`
+    : `${p.question} (${c.shortName})`;
+  const description = p.isEstimate
+    ? `${p.blurb} Estimate for any start date — ${mechanism}`
+    : `${p.blurb} Work it out for any start date — ${mechanism} Counted in ${dayWord} days against verified ${c.shortName} holiday data.`;
   return {
     title,
     description,
@@ -66,6 +71,7 @@ export default async function ProcessCountryPage({
   if (!p.availableCountries.includes(c.slug)) notFound();
 
   const isCalendar = p.dayType === "calendar";
+  const isEstimate = !!p.isEstimate;
   const dayWord = isCalendar ? "calendar" : "business";
 
   // Deterministic worked example for the static HTML (crawlers + no-JS users).
@@ -75,14 +81,20 @@ export default async function ProcessCountryPage({
 
   const faqs = [
     {
-      q: `How many ${dayWord} days is ${p.shortName.toLowerCase()} in ${c.shortName}?`,
-      a: isCalendar
+      q: isEstimate
+        ? `Is ${p.shortName.toLowerCase().replace(" (estimate)", "")} a fixed deadline in ${c.shortName}?`
+        : `How many ${dayWord} days is ${p.shortName.toLowerCase()} in ${c.shortName}?`,
+      a: isEstimate
+        ? `No. This is an ESTIMATE, not a deadline or guarantee — a published typical timeframe of about ${p.offset} calendar day${p.offset === 1 ? "" : "s"}. The actual time depends on processing and any checks, and can be longer. ${p.caveat}`
+        : isCalendar
         ? `${p.shortName} is counted as ${p.offset} calendar day${p.offset === 1 ? "" : "s"} — every day counts, including weekends and ${c.shortName} public holidays. ${p.caveat}`
         : `${p.shortName} is typically ${p.offset} business day${p.offset === 1 ? "" : "s"}, skipping weekends and ${c.shortName} public holidays. ${p.caveat}`,
     },
     {
       q: `Do weekends and public holidays count?`,
-      a: isCalendar
+      a: isEstimate
+        ? `This is an estimate counted in plain CALENDAR days, so weekends and ${c.shortName} public holidays are included in the rough timeframe. We flag whether the estimated date is itself a working day, but it is only an estimate — not a guaranteed date. ${c.scopeNote}`
+        : isCalendar
         ? `For this deadline, yes — it is measured in CALENDAR days, so weekends and ${c.shortName} public holidays still count toward it. We do flag whether the final date lands on a non-working day and show the next ${c.shortName} working day for planning. ${c.scopeNote}`
         : `No. ClearDate counts only working days — Saturdays, Sundays and ${c.shortName} nationwide public holidays are skipped. ${c.scopeNote}`,
     },
@@ -139,19 +151,31 @@ export default async function ProcessCountryPage({
         offset={p.offset}
         label={p.shortName}
         dayType={p.dayType}
+        isEstimate={isEstimate}
       />
 
       {example.ok && (
         <p className="muted">
-          Worked example: starting {formatLong(BUILD_TODAY)}, {p.offset} {dayWord}{" "}
-          day{p.offset === 1 ? "" : "s"} lands on{" "}
-          <strong>{formatLong(example.result)}</strong>
-          {isCalendar &&
-          "landsOnNonWorkingDay" in example &&
-          example.landsOnNonWorkingDay
-            ? ` (a non-working day; next ${c.shortName} working day: ${formatLong(example.nextWorkingDay)})`
-            : ""}
-          .
+          {isEstimate ? (
+            <>
+              Worked example: if processing started {formatLong(BUILD_TODAY)}, a
+              typical ~{p.offset}-calendar-day estimate points to around{" "}
+              <strong>{formatLong(example.result)}</strong> — an estimate, not a
+              guaranteed date.
+            </>
+          ) : (
+            <>
+              Worked example: starting {formatLong(BUILD_TODAY)}, {p.offset}{" "}
+              {dayWord} day{p.offset === 1 ? "" : "s"} lands on{" "}
+              <strong>{formatLong(example.result)}</strong>
+              {isCalendar &&
+              "landsOnNonWorkingDay" in example &&
+              example.landsOnNonWorkingDay
+                ? ` (a non-working day; next ${c.shortName} working day: ${formatLong(example.nextWorkingDay)})`
+                : ""}
+              .
+            </>
+          )}
         </p>
       )}
 

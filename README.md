@@ -27,10 +27,14 @@ posture.
 data/holidays.ts            the MOAT: verified, offline public-holiday data per
                             country (+ coverage years, scope notes, sources).
                             Build-time integrity guards.
-data/processes.ts           the named-deadline axis (offset in business days +
-                            honest explainer/caveat + applicable countries).
-lib/businessDays.ts         pure, tested engine: add/subtract/count business days;
-                            REFUSES to answer outside verified coverage.
+data/processes.ts           the named-deadline axis (offset + dayType: each
+                            process is classified business-day, calendar-day, or
+                            an estimate/typical-timeframe — never dressing a
+                            calendar-day legal deadline up as a business-day count
+                            + honest explainer/caveat + applicable countries).
+lib/businessDays.ts         pure, tested engine: add/subtract/count business days
+                            AND addCalendarDays for calendar-day deadlines/
+                            estimates; REFUSES to answer outside verified coverage.
 lib/jsonld.ts, lib/site.ts  structured data + site constants.
 components/DeadlineCalculator.tsx   interactive, client-side calculator.
 app/page.tsx                home (lists processes + countries).
@@ -66,8 +70,11 @@ npm test           # engine unit tests (node --test via tsx)
 
 - **Countries:** United Kingdom (England & Wales), United States (federal),
   Ireland — 2026, each from an official source.
-- **Processes:** cheque clearing, card refund, 14-day cooling-off, standard
-  delivery → 10 generated pages.
+- **Processes (each tagged business-day / calendar-day / estimate):** cheque
+  clearing (business), card refund (business), standard delivery (business),
+  14-day cooling-off (calendar — the legal clock doesn't pause for weekends),
+  one-month notice (calendar), tax refund (estimate, calendar), passport renewal
+  (estimate, calendar) → 39 generated process×country pages.
 
 ## Needs an owner (Mike)
 
