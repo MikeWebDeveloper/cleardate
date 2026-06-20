@@ -1,7 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { COUNTRIES } from "@/data/holidays";
 import { PROCESSES } from "@/data/processes";
 import { SITE } from "@/lib/site";
+
+// Relative canonical resolves against metadataBase (env-driven origin in the
+// root layout), so it's correct the moment Mike sets NEXT_PUBLIC_SITE_URL.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    url: "/",
+    siteName: SITE.name,
+    type: "website",
+  },
+};
 
 export default function HomePage() {
   return (

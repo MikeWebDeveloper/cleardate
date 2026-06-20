@@ -34,9 +34,23 @@ export async function generateMetadata({
     p.dayType === "calendar"
       ? `${p.offset} calendar days — every day counts, with the next ${c.shortName} working day flagged.`
       : `${p.offset} business days, skipping ${c.shortName} weekends and public holidays.`;
+  const path = `/${c.slug}/${p.slug}`;
+  const title = `${p.question} (${c.shortName})`;
+  const description = `${p.blurb} Work it out for any start date — ${mechanism} Counted in ${dayWord} days against verified ${c.shortName} holiday data.`;
   return {
-    title: `${p.question} (${c.shortName})`,
-    description: `${p.blurb} Work it out for any start date — ${mechanism} Counted in ${dayWord} days against verified ${c.shortName} holiday data.`,
+    title,
+    description,
+    // Relative canonical/OG paths resolve against metadataBase (set in the root
+    // layout from the env-driven origin), so they're correct once Mike sets
+    // NEXT_PUBLIC_SITE_URL — no per-page hardcoded domain.
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: "ClearDate",
+      type: "website",
+    },
   };
 }
 
