@@ -174,6 +174,49 @@ export function countBusinessDays(
   return { ok: true, count };
 }
 
+/**
+ * Add `n` CALENDAR days to `startISO` (weekends and holidays are NOT skipped —
+ * every day counts). Used for genuinely calendar-based deadlines (e.g. statutory
+ * cooling-off rights), where pretending the count is business-days would be
+ * wrong. Still refuses outside verified coverage so we stay consistent about the
+ * dataset we hold. We also report which of the elapsed days were non-working
+ * days, purely as planning context (e.g. "the deadline lands on a Sunday").
+ */
+export function addCalendarDays(
+  startISO: string,
+  n: number,
+  country: Country
+):
+  | {
+      ok: true;
+      result: string;
+      /** Whether the resulting day is itself a non-working day. */
+      landsOnNonWorkingDay: boolean;
+      /** The next working day on/after the result, for operational planning. */
+      nextWorkingDay: string;
+    }
+  | { ok: false; reason: "outOfRange"; message: string } {
+  if (!yearInCoverage(startISO, country)) return outOfRange(startISO, country);
+  const result = new Date(parseISO(startISO).getTime() + n * 86400000);
+  const resultISO = toISO(result);
+  if (!yearInCoverage(resultISO, country)) return outOfRange(resultISO, country);
+
+  let nextWorking = new Date(result.getTime());
+  while (!isBusinessDay(toISO(nextWorking), country)) {
+    nextWorking = new Date(nextWorking.getTime() + 86400000);
+    if (!yearInCoverage(toISO(nextWorking), country)) {
+      return outOfRange(toISO(nextWorking), country);
+    }
+  }
+
+  return {
+    ok: true,
+    result: resultISO,
+    landsOnNonWorkingDay: !isBusinessDay(resultISO, country),
+    nextWorkingDay: toISO(nextWorking),
+  };
+}
+
 function outOfRange(
   iso: string,
   country: Country

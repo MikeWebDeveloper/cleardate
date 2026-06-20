@@ -9,13 +9,26 @@ export default function HomePage() {
       <h1>{SITE.tagline}</h1>
       <p className="lead">{SITE.description}</p>
 
+      <p className="muted">
+        ClearDate counts the days for you against a verified, offline
+        public-holiday dataset — and shows its working: the exact weekends and
+        holidays it skipped, or for calendar-day deadlines, whether the date
+        lands on a non-working day. It is honest about which deadlines are{" "}
+        <strong>business days</strong> and which are <strong>calendar days</strong>.
+      </p>
+
       <h2>Common deadlines</h2>
       <ul className="cards">
         {PROCESSES.map((p) => (
           <li className="card" key={p.slug}>
-            <Link href={`/${p.availableCountries[0]}/${p.slug}`}>
-              {p.question}
-            </Link>
+            <div className="card-top">
+              <Link href={`/${p.availableCountries[0]}/${p.slug}`}>
+                {p.question}
+              </Link>
+              <span className="mode-badge" data-mode={p.dayType}>
+                {p.dayType === "calendar" ? "Calendar days" : "Business days"}
+              </span>
+            </div>
             <p>{p.blurb}</p>
             <p className="muted">
               Available for:{" "}
@@ -27,13 +40,18 @@ export default function HomePage() {
         ))}
       </ul>
 
-      <h2>Countries we cover</h2>
+      <h2>Scopes we cover</h2>
+      <p className="muted">
+        Each scope is a separately verified holiday list. Sub-national scopes
+        (e.g. Scotland vs England &amp; Wales) are split out so we never imply
+        precision we don&apos;t have.
+      </p>
       <ul className="cards">
         {COUNTRIES.map((c) => (
           <li className="card" key={c.slug}>
             <strong>{c.name}</strong>
             <p>
-              {Object.keys(c.holidays).length} nationwide public holidays for{" "}
+              {Object.keys(c.holidays).length} verified public holidays across{" "}
               {c.coverageYears[0]}
               {c.coverageYears[0] === c.coverageYears[1]
                 ? ""
@@ -41,8 +59,8 @@ export default function HomePage() {
               . Source:{" "}
               <a href={c.sourceUrl} rel="nofollow noopener">
                 official
-              </a>
-              .
+              </a>{" "}
+              (verified {c.verifiedAt}).
             </p>
           </li>
         ))}
@@ -50,7 +68,8 @@ export default function HomePage() {
 
       <p className="muted source">
         ClearDate computes deadlines from a verified, offline public-holiday
-        dataset. Figures are typical timeframes for planning, not guarantees or
+        dataset and refuses to answer outside the years it actually holds, rather
+        than guess. Figures are typical timeframes for planning, not guarantees or
         legal/financial advice.
       </p>
     </>

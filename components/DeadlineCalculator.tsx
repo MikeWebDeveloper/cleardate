@@ -1,26 +1,41 @@
 "use client";
 
-// The interactive core: pick a start date, see the business-day deadline land,
-// with the skipped weekends/holidays shown so the answer is transparent (not a
-// black box). Runs entirely client-side over the offline dataset — no network.
+// The interactive core: pick a start date, see the deadline land, with the
+// skipped weekends/holidays (business-day mode) or the next working day
+// (calendar mode) shown so the answer is transparent, not a black box. Runs
+// entirely client-side over the offline dataset — no network.
 
 import { useMemo, useState } from "react";
 import type { Country } from "@/data/holidays";
-import { addBusinessDays, formatLong, toISO } from "@/lib/businessDays";
+import type { DayType } from "@/data/processes";
+import {
+  addBusinessDays,
+  addCalendarDays,
+  formatLong,
+  toISO,
+} from "@/lib/businessDays";
 
 type SerializableCountry = Pick<
   Country,
-  "slug" | "code" | "name" | "shortName" | "weekend" | "coverageYears" | "holidays"
+  | "slug"
+  | "code"
+  | "name"
+  | "shortName"
+  | "weekend"
+  | "coverageYears"
+  | "holidays"
 >;
 
 export function DeadlineCalculator({
   country,
   offset,
   label,
+  dayType,
 }: {
   country: SerializableCountry;
   offset: number;
   label: string;
+  dayType: DayType;
 }) {
   const [start, setStart] = useState<string>(() => {
     // Default to today, but clamp into coverage so the first render is valid.
@@ -30,55 +45,114 @@ export function DeadlineCalculator({
     if (year > country.coverageYears[1]) return `${country.coverageYears[1]}-12-15`;
     return today;
   });
+  const [copied, setCopied] = useState(false);
 
   const result = useMemo(
-    () => addBusinessDays(start, offset, country as Country),
-    [start, offset, country]
+    () =>
+      dayType === "calendar"
+        ? addCalendarDays(start, offset, country as Country)
+        : addBusinessDays(start, offset, country as Country),
+    [start, offset, country, dayType]
   );
+
+  const [fromY, toY] = country.coverageYears;
+  const coverageLabel = fromY === toY ? `${fromY}` : `${fromY}–${toY}`;
+
+  async function copyResult(iso: string) {
+    try {
+      await navigator.clipboard.writeText(formatLong(iso));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard may be unavailable; silently ignore */
+    }
+  }
 
   return (
     <section className="calc" aria-label={`${label} calculator`}>
-      <label className="calc-label" htmlFor="start">
-        Start date
-      </label>
+      <div className="calc-head">
+        <label className="calc-label" htmlFor="start">
+          Start date
+        </label>
+        <span className="calc-mode" data-mode={dayType}>
+          {dayType === "calendar" ? "Calendar days" : "Business days"}
+        </span>
+      </div>
       <input
         id="start"
         type="date"
         value={start}
-        min={`${country.coverageYears[0]}-01-01`}
-        max={`${country.coverageYears[1]}-12-31`}
+        min={`${fromY}-01-01`}
+        max={`${toY}-12-31`}
         onChange={(e) => setStart(e.target.value)}
       />
+      <p className="calc-hint">
+        Verified {country.shortName} holiday coverage: {coverageLabel}.
+      </p>
 
       {result.ok ? (
-        <div className="calc-answer">
+        <div className="calc-answer" role="status" aria-live="polite">
           <p className="calc-headline">
-            <strong>{label}</strong> falls on{" "}
+            <strong>{label}</strong>{" "}
+            {dayType === "calendar" ? "ends on" : "falls on"}{" "}
             <strong>{formatLong(result.result)}</strong>
+            <button
+              type="button"
+              className="calc-copy"
+              onClick={() => copyResult(result.result)}
+            >
+              {copied ? "Copied ✓" : "Copy"}
+            </button>
           </p>
-          <p className="calc-detail">
-            {offset} business day{offset === 1 ? "" : "s"} after {formatLong(start)},
-            skipping {result.skippedWeekendDays} weekend day
-            {result.skippedWeekendDays === 1 ? "" : "s"}
-            {result.skippedHolidays.length > 0 ? (
-              <>
-                {" "}and {result.skippedHolidays.length} public holiday
-                {result.skippedHolidays.length === 1 ? "" : "s"}:
-                <ul className="calc-holidays">
-                  {result.skippedHolidays.map((h) => (
-                    <li key={h.date}>
-                      {h.name} ({formatLong(h.date)})
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <> and no public holidays.</>
-            )}
-          </p>
+
+          {dayType === "calendar" ? (
+            <div className="calc-detail">
+              <p>
+                {offset} calendar day{offset === 1 ? "" : "s"} after{" "}
+                {formatLong(start)} — every day counts, including weekends and
+                public holidays.
+              </p>
+              {"landsOnNonWorkingDay" in result &&
+              result.landsOnNonWorkingDay ? (
+                <p className="calc-flag">
+                  That date is a weekend or public holiday. The next{" "}
+                  {country.shortName} working day is{" "}
+                  <strong>{formatLong(result.nextWorkingDay)}</strong> — use that
+                  for any in-person or postal step, but the legal deadline itself
+                  is the calendar date above.
+                </p>
+              ) : (
+                <p className="calc-flag calc-flag--ok">
+                  That date is a {country.shortName} working day.
+                </p>
+              )}
+            </div>
+          ) : "skippedWeekendDays" in result ? (
+            <p className="calc-detail">
+              {offset} business day{offset === 1 ? "" : "s"} after{" "}
+              {formatLong(start)}, skipping {result.skippedWeekendDays} weekend
+              day{result.skippedWeekendDays === 1 ? "" : "s"}
+              {result.skippedHolidays.length > 0 ? (
+                <>
+                  {" "}
+                  and {result.skippedHolidays.length} public holiday
+                  {result.skippedHolidays.length === 1 ? "" : "s"}:
+                  <ul className="calc-holidays">
+                    {result.skippedHolidays.map((h) => (
+                      <li key={h.date}>
+                        {h.name} ({formatLong(h.date)})
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <> and no public holidays.</>
+              )}
+            </p>
+          ) : null}
         </div>
       ) : (
-        <div className="calc-answer calc-warn">
+        <div className="calc-answer calc-warn" role="status" aria-live="polite">
           <p>{result.message}</p>
         </div>
       )}

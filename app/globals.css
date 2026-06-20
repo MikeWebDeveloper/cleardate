@@ -6,8 +6,33 @@
   --accent-soft: #eef3fe;
   --warn: #8a5a00;
   --warn-soft: #fff6e6;
+  --cal: #5a3aa8;
+  --cal-soft: #f1ecfb;
+  --ok: #1f7a4d;
+  --ok-soft: #eafaf1;
   --bg: #ffffff;
   --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e9edf4;
+    --muted: #9aa4b3;
+    --line: #2a3140;
+    --accent: #6ea0ff;
+    --accent-soft: #16202f;
+    --warn: #f0c674;
+    --warn-soft: #2a2415;
+    --cal: #b9a3ef;
+    --cal-soft: #221c33;
+    --ok: #6fd7a3;
+    --ok-soft: #15271d;
+    --bg: #0e1117;
+  }
+  .calc-answer,
+  .calc input[type="date"] {
+    background: #131823;
+  }
 }
 
 * {
@@ -85,10 +110,44 @@ h2 {
   padding: 1.1rem 1.2rem;
   margin: 1.25rem 0;
 }
+.calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
 .calc-label {
   display: block;
   font-weight: 600;
   margin-bottom: 0.35rem;
+}
+.calc-mode,
+.mode-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.calc-mode[data-mode="business"],
+.mode-badge[data-mode="business"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.calc-mode[data-mode="calendar"],
+.mode-badge[data-mode="calendar"] {
+  background: var(--cal-soft);
+  color: var(--cal);
+  border: 1px solid color-mix(in srgb, var(--cal) 30%, transparent);
+}
+.calc-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 .calc input[type="date"] {
   font: inherit;
@@ -107,11 +166,48 @@ h2 {
 .calc-headline {
   font-size: 1.15rem;
   margin: 0 0 0.4rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.calc-copy {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: auto;
+  padding: 0.2rem 0.55rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.calc-copy:hover {
+  text-decoration: none;
+  filter: brightness(0.97);
 }
 .calc-detail {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
+}
+.calc-detail p {
+  margin: 0 0 0.4rem;
+}
+.calc-detail p:last-child {
+  margin-bottom: 0;
+}
+.calc-flag {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+}
+.calc-flag--ok {
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 .calc-holidays {
   margin: 0.4rem 0 0;
@@ -148,10 +244,21 @@ h2 {
 .card a {
   font-weight: 600;
 }
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 .card p {
   margin: 0.25rem 0 0;
   color: var(--muted);
   font-size: 0.92rem;
+}
+@media (min-width: 560px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .source {

@@ -94,12 +94,41 @@ country's public holidays."*
   cooling-off page notes the legal deadline is calendar-based. Footer + every deep
   page state "not legal/financial advice."
 
-## Initial coverage (MVP, all verified 2026-06-20)
+## Coverage (all verified 2026-06-20)
 
+### MVP (initial)
 - **Countries:** UK (England & Wales bank holidays), US (federal holidays),
   Ireland (national public holidays) — 2026.
 - **Processes:** cheque clearing, card refund, 14-day cooling-off, standard
   delivery — 10 applicable process×country pages generated.
+
+### Expansion (no-gate advancement, 2026-06-20)
+- **Scopes (8):** UK split into three verified bank-holiday scopes —
+  England & Wales (`uk`), Scotland (`uk-scotland`, incl. 2nd January,
+  St Andrew's Day and the one-off 2026 World Cup bank holiday from gov.uk),
+  Northern Ireland (`uk-northern-ireland`, incl. St Patrick's Day and the
+  Battle of the Boyne); plus US, Ireland, **Canada** (federal statutory +
+  federal public-service days), **Australia** (the nationwide-common set, with
+  a strong scope note that weekend substitutes vary by state), and **Germany**
+  (the nine bundeseinheitlich holidays, no weekend substitution).
+- **Years:** every scope now covers **2026 AND 2027** (151 verified holiday
+  records). Sources: gov.uk/bank-holidays(.json), opm.gov, gov.ie, canada.ca
+  (CRA + ESDC), fairwork.gov.au, bmi.bund.de.
+- **Processes (7):** added **tax refund** (business) and **passport renewal**
+  (business, UK-only standard service); added **notice period** (CALENDAR) and
+  re-modelled **cooling-off** as genuinely CALENDAR-day. Introduced a
+  `dayType: "business" | "calendar"` field so the engine never dresses a
+  calendar-day legal deadline up as a business-day count — calendar processes
+  count every day and flag the next working day for logistics.
+- **Engine:** added `addCalendarDays` (every day counts, refuses out of
+  coverage, reports next working day). Build-time integrity guards extended:
+  duplicate-slug detection, https-only sources, ISO `verifiedAt`, rejection of
+  impossible calendar dates and empty names, and a guard that every declared
+  coverage year actually holds at least one holiday record.
+- **Grid:** 39 process×country pages + home + 404 = **42 static routes**.
+- **Design:** business-vs-calendar mode badges, skipped-days breakdown,
+  next-working-day flag for calendar deadlines, copy-to-clipboard, dark-mode,
+  responsive two-column cards, and a third "is this data official?" FAQ.
 
 ## Open questions for Mike (owner-gated)
 
@@ -127,6 +156,9 @@ country's public holidays."*
   https://www.gigacalculator.com/calculators/working-days-calculator.php
 - Holiday/business-day APIs (proves paid-data demand for the moat) —
   https://date.nager.at/API (free) , https://worlddataapi.com/compare/holiday-apis (freemium/paywalled)
-- UK bank holidays (data source) — https://www.gov.uk/bank-holidays
+- UK bank holidays (data source, all 3 nations 2026–2027) — https://www.gov.uk/bank-holidays
 - US federal holidays (data source) — https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
 - Ireland public holidays (data source) — https://www.gov.ie/en/publication/bc1d6-public-holidays/
+- Canada federal statutory holidays (data source) — https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html and https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html
+- Australia public holidays (data source, per-state, nationwide-common set) — https://www.fairwork.gov.au/employment-conditions/public-holidays
+- Germany nationwide statutory holidays (data source) — https://www.bmi.bund.de/DE/themen/verfassung/staatliche-symbole/nationale-feiertage/nationale-feiertage-artikel.html

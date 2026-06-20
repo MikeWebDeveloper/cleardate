@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getCountry } from "@/data/holidays";
 import { getProcess, processCountryPairs } from "@/data/processes";
 import { DeadlineCalculator } from "@/components/DeadlineCalculator";
-import { addBusinessDays, formatLong } from "@/lib/businessDays";
+import { addBusinessDays, addCalendarDays, formatLong } from "@/lib/businessDays";
 import { BUILD_TODAY } from "@/lib/site";
 import {
   breadcrumbJsonLd,
@@ -29,9 +29,14 @@ export async function generateMetadata({
   const c = getCountry(country);
   const p = getProcess(process);
   if (!c || !p) return {};
+  const dayWord = p.dayType === "calendar" ? "calendar" : "business";
+  const mechanism =
+    p.dayType === "calendar"
+      ? `${p.offset} calendar days — every day counts, with the next ${c.shortName} working day flagged.`
+      : `${p.offset} business days, skipping ${c.shortName} weekends and public holidays.`;
   return {
     title: `${p.question} (${c.shortName})`,
-    description: `${p.blurb} Work it out for any start date — ${p.offset} business days, skipping ${c.shortName} weekends and public holidays.`,
+    description: `${p.blurb} Work it out for any start date — ${mechanism} Counted in ${dayWord} days against verified ${c.shortName} holiday data.`,
   };
 }
 
@@ -46,17 +51,30 @@ export default async function ProcessCountryPage({
   if (!c || !p) notFound();
   if (!p.availableCountries.includes(c.slug)) notFound();
 
+  const isCalendar = p.dayType === "calendar";
+  const dayWord = isCalendar ? "calendar" : "business";
+
   // Deterministic worked example for the static HTML (crawlers + no-JS users).
-  const example = addBusinessDays(BUILD_TODAY, p.offset, c);
+  const example = isCalendar
+    ? addCalendarDays(BUILD_TODAY, p.offset, c)
+    : addBusinessDays(BUILD_TODAY, p.offset, c);
 
   const faqs = [
     {
-      q: `How many business days is ${p.shortName.toLowerCase()} in the ${c.shortName}?`,
-      a: `${p.shortName} is typically ${p.offset} business day${p.offset === 1 ? "" : "s"}, skipping weekends and ${c.shortName} public holidays. ${p.caveat}`,
+      q: `How many ${dayWord} days is ${p.shortName.toLowerCase()} in ${c.shortName}?`,
+      a: isCalendar
+        ? `${p.shortName} is counted as ${p.offset} calendar day${p.offset === 1 ? "" : "s"} — every day counts, including weekends and ${c.shortName} public holidays. ${p.caveat}`
+        : `${p.shortName} is typically ${p.offset} business day${p.offset === 1 ? "" : "s"}, skipping weekends and ${c.shortName} public holidays. ${p.caveat}`,
     },
     {
       q: `Do weekends and public holidays count?`,
-      a: `No. ClearDate counts only working days — Saturdays, Sundays and ${c.shortName} nationwide public holidays are skipped. ${c.scopeNote}`,
+      a: isCalendar
+        ? `For this deadline, yes — it is measured in CALENDAR days, so weekends and ${c.shortName} public holidays still count toward it. We do flag whether the final date lands on a non-working day and show the next ${c.shortName} working day for planning. ${c.scopeNote}`
+        : `No. ClearDate counts only working days — Saturdays, Sundays and ${c.shortName} nationwide public holidays are skipped. ${c.scopeNote}`,
+    },
+    {
+      q: `Is this ${c.shortName} holiday data official?`,
+      a: `Yes. ${c.scopeNote} It is verified against the official source (${c.sourceUrl}), last checked ${c.verifiedAt}, covering ${c.coverageYears[0]}${c.coverageYears[0] === c.coverageYears[1] ? "" : `–${c.coverageYears[1]}`}. Outside that range ClearDate refuses to answer rather than guess.`,
     },
   ];
 
@@ -106,13 +124,20 @@ export default async function ProcessCountryPage({
         }}
         offset={p.offset}
         label={p.shortName}
+        dayType={p.dayType}
       />
 
       {example.ok && (
         <p className="muted">
-          Worked example: starting {formatLong(BUILD_TODAY)}, {p.offset} business
+          Worked example: starting {formatLong(BUILD_TODAY)}, {p.offset} {dayWord}{" "}
           day{p.offset === 1 ? "" : "s"} lands on{" "}
-          <strong>{formatLong(example.result)}</strong>.
+          <strong>{formatLong(example.result)}</strong>
+          {isCalendar &&
+          "landsOnNonWorkingDay" in example &&
+          example.landsOnNonWorkingDay
+            ? ` (a non-working day; next ${c.shortName} working day: ${formatLong(example.nextWorkingDay)})`
+            : ""}
+          .
         </p>
       )}
 
