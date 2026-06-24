@@ -40,9 +40,11 @@ export default function RootLayout({
         <main className="container">{children}</main>
         <footer className="site-footer">
           <p>
-            {SITE.name} gives typical timeframes for planning. It is not legal or
-            financial advice. Public-holiday data is verified per country and
-            scoped to nationwide holidays — see each page for its source.
+            {SITE.name} answers “is it a holiday?” with verified, sourced, dated
+            calendar facts — by country, state and institution. These are calendar
+            facts for planning, not legal or financial advice. Each page cites its
+            official source and the date it was verified, and refuses to answer
+            outside the years it actually holds.
           </p>
         </footer>
       </body>

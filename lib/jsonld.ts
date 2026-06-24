@@ -3,8 +3,7 @@
 // copy shown on the page. Answer-engine friendly, never fabricated.
 
 import { SITE } from "./site";
-import { LATEST_VERIFIED_AT, type Country } from "@/data/holidays";
-import type { Process } from "@/data/processes";
+import { LATEST_VERIFIED_AT, type Scope } from "@/data/holidays";
 
 /**
  * Freshness anchor for all `dateModified` fields. Anchored to the real
@@ -75,19 +74,54 @@ export function collectionPageJsonLd(args: {
   };
 }
 
-/** WebApplication node for a process × country page (a free calculator). */
-export function calculatorJsonLd(process: Process, country: Country) {
+/**
+ * QAPage node — the AEO win. Restates the page's headline "Is it a [institution]
+ * holiday in [region] today? — Yes/No, because…" answer VERBATIM, so answer
+ * engines cite the same dated fact the human sees. Honesty rule: `answer` must be
+ * exactly the on-page answer text; we never emit a claim not on the page.
+ * `dateModified` anchored to the scope's real verifiedAt, never the build clock.
+ */
+export function qaPageJsonLd(args: {
+  question: string;
+  answer: string;
+  url: string;
+  verifiedAt: string;
+}) {
   return {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: `${process.shortName} date calculator (${country.shortName})`,
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Any",
-    description: process.blurb,
-    // Freshness anchored to THIS country's real holiday-data verification date,
-    // never the build clock — honest to the data actually shown on this page.
-    dateModified: country.verifiedAt,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+    "@type": "QAPage",
+    mainEntity: {
+      "@type": "Question",
+      name: args.question,
+      url: `${SITE.url}${args.url}`,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: args.answer,
+        url: `${SITE.url}${args.url}`,
+      },
+      dateModified: args.verifiedAt,
+    },
+  };
+}
+
+/**
+ * Dataset node for a scope's verified holiday table. Describes the sourced, dated
+ * list actually shown on the page — no invented facts. Freshness anchored to the
+ * scope's real verifiedAt.
+ */
+export function datasetJsonLd(scope: Scope) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: `${scope.name} holidays`,
+    description: scope.scopeNote,
+    url: SITE.url,
+    isAccessibleForFree: true,
+    dateModified: scope.verifiedAt,
+    creator: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    // The official source the dates were verified against.
+    isBasedOn: scope.sourceUrl,
+    temporalCoverage: `${scope.coverageYears[0]}/${scope.coverageYears[1]}`,
   };
 }
 

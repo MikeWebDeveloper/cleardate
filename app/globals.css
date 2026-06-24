@@ -287,3 +287,129 @@ h2 {
   max-width: 760px;
   margin: 0 auto;
 }
+
+/* --- Answer-first card (the flagship server-rendered fact) ----------------- */
+.answer {
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  margin: 1rem 0 1.5rem;
+  background: var(--accent-soft);
+}
+.answer[data-verdict="yes"] {
+  border-left-color: var(--ok);
+  background: var(--ok-soft);
+}
+.answer[data-verdict="no"] {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.answer[data-verdict="unknown"] {
+  border-left-color: var(--warn);
+  background: var(--warn-soft);
+}
+.answer-verdict {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0 0 0.35rem;
+}
+.answer[data-verdict="yes"] .answer-verdict {
+  color: var(--ok);
+}
+.answer[data-verdict="no"] .answer-verdict {
+  color: var(--accent);
+}
+.answer[data-verdict="unknown"] .answer-verdict {
+  color: var(--warn);
+}
+.answer-body {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+.answer-away {
+  color: var(--muted);
+  font-weight: 600;
+}
+.answer-asof {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.25rem 0;
+}
+.answer-today {
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.answer-source {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}
+
+/* --- Holiday table -------------------------------------------------------- */
+.holiday-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+.holiday-table caption {
+  text-align: left;
+  font-size: 0.82rem;
+  margin-bottom: 0.5rem;
+}
+.holiday-table th,
+.holiday-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.holiday-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.holiday-table tbody tr:hover {
+  background: var(--accent-soft);
+}
+
+/* --- Date checker (demoted optional tool) -------------------------------- */
+.checker {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.checker-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.checker input[type="date"] {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.checker-out {
+  margin-top: 0.75rem;
+}
+.checker-out p {
+  margin: 0;
+}
+.checker-warn {
+  color: var(--warn);
+}
+@media (prefers-color-scheme: dark) {
+  .checker input[type="date"] {
+    background: #131823;
+  }
+}

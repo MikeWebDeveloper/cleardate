@@ -1,18 +1,27 @@
 # ClearDate
 
-**Know exactly when your deadline lands.** A free, honest business-day deadline
-engine: it answers questions like *"when will my refund arrive?"*, *"when does my
-cheque clear?"* or *"when does my 14-day cooling-off period end?"* by adding a
-business-day offset to a start date — **skipping weekends and that country's
-public holidays** — and showing exactly which days it skipped.
+**Is it a holiday today?** A free, honest, answer-first holiday checker: it
+answers *"is it a public / bank / court / government holiday today?"* by
+**country, state and institution** — server-rendering a verified, sourced, dated
+calendar fact (Yes/No + the reason + the next occurrence + the dated source),
+and refusing to guess outside the years it actually holds.
+
+> Pivoted 2026-06-24 from a business-day deadline calculator to "Is It a Holiday?"
+> The pure business-day engine (`lib/businessDays.ts`) survives as a utility +
+> future-API core. See `CLAUDE.md` for the current source of truth.
 
 A project of [The Company](../../). Faceless, agent-built, organic-distribution,
-≤£50/mo to run (fully static + client-side).
+≤£50/mo to run (fully static + a tiny client-side enhancement).
 
 ## Why it exists
 
-Generic "business-days calculators" are everywhere, but they make *you* already
-know the offset. ClearDate answers the *named, high-intent* question people
+Generic holiday lookups answer the head term ("is today a holiday") well enough
+that AI Overviews eat the click. ClearDate owns the **sub-national, institution-
+specific long-tail** — *"is it a bank holiday in California today?"*, *"…a court
+holiday…"* — where Google answers unreliably, because a bank holiday is not a
+court holiday is not a state-office holiday, and that divergence is hard to source.
+The original business-day calculator answered the *named, high-intent* question
+people
 actually search, per country. The defensible asset is the **offline, verified
 public-holiday dataset** (`data/holidays.ts`) — trivial maths, hard data — which
 also seeds a possible future paid developer API.

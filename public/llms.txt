@@ -1,76 +1,58 @@
 # ClearDate
 
-> Free business-day deadline calculator. Work out when a refund, cheque, delivery,
-> cooling-off period or other deadline actually comes due — skipping weekends and
-> that country's verified public holidays. One indexable page per process × country.
+> Answer-first holiday checker. "Is it a public, bank, court or government holiday
+> today?" — by country, state and institution. Verified, sourced, dated calendar
+> facts, never a guessed answer. One indexable, server-rendered answer page per
+> scope (country → subdivision → institution).
 
-ClearDate is a project of The Company. It is a planning tool, NOT legal or
-financial advice. Timeframes are general, published, typical estimates — never a
-guarantee about a specific bank, court or retailer.
+ClearDate is a project of The Company. It states only verifiable calendar facts —
+it is NOT legal or financial advice.
 
 ## How it works (the honest contract)
 
-- Business-day maths adds a process's typical day-offset to a start date,
-  skipping that country's weekend and its verified nationwide public holidays.
-- The defensible asset is the offline, source-verified public-holiday dataset.
-  Holiday dates are checked against each country's official source and dated
-  (`verifiedAt`). Coverage is currently 2026–2027, verified 2026-06-20.
-- Never guesses a date. For any date outside a country's declared, verified
-  coverage years, ClearDate refuses to answer rather than emit a plausible-looking
-  wrong result.
-- Scope is nationwide only. Where holidays are regional (US states, UK nations),
-  the list is scoped to the nationwide/common set and each page says so.
-- The cooling-off and notice processes are counted in CALENDAR days (and flag the
-  nearest working day), because their legal deadlines are calendar-based.
+- Every leaf page leads with a server-rendered, fetchable-HTML answer: Yes/No, the
+  date it is true for, the reason, the next occurrence, and the dated source. The
+  answer always carries the date it is true for — never an undated "today".
+- Three-level hierarchy: Country (e.g. /us) → Subdivision/state (e.g.
+  /us/california) → Institution (e.g. /us/california/bank). Institutions within a
+  region keep DIFFERENT calendars — a bank holiday is not a court holiday is not a
+  state-office holiday.
+- The defensible asset is the offline, source-verified holiday dataset. Every date
+  is checked against an official source (`sourceUrl`) and dated (`verifiedAt`).
+  Coverage is currently 2026–2027.
+- Never guesses. Outside a scope's declared, verified coverage years, ClearDate
+  refuses to answer rather than emit a plausible-looking wrong result.
+- Scope honesty. Each page states exactly what its list includes and excludes.
 
-## Processes (named deadlines)
+## Scopes (verified holiday coverage 2026–2027)
 
-- Cheque clearing (/{country}/bank-transfer-clears): a paper cheque paid into a
-  bank account typically clears within about two business days.
-- Card refund (/{country}/card-refund-arrives): a refund to a debit or credit
-  card commonly lands within about five business days of the retailer issuing it.
-- Cooling-off period (/{country}/cooling-off-period-ends): many distance-selling
-  cancellation rights run for 14 CALENDAR days — counted as calendar days, with a
-  flag for whether the deadline lands on a non-working day.
-- Standard delivery (/{country}/standard-delivery-arrives): a typical "standard"
-  or "economy" delivery estimate is around five business days from dispatch.
-- Tax refund (/{country}/tax-refund-arrives): an online tax-return refund is
-  commonly processed within around ten business days, once approved.
-- Passport renewal (/{country}/passport-renewal-arrives): a standard UK passport
-  renewal is officially quoted as up to about fifteen business days (around three
-  weeks), though many are faster.
-- One-month notice (/{country}/notice-period-ends): tenancy/employment notice is
-  almost always counted in CALENDAR days/months — counted as calendar days, with
-  the nearest working day flagged.
+Countries (national/federal answer + region list):
+- United Kingdom — England & Wales (/uk): gov.uk/bank-holidays.
+- United States (/us): US federal holidays (OPM).
+- Ireland (/ie): gov.ie public holidays.
+- Canada (/ca): federal statutory holidays (canada.ca).
+- Australia (/au): national-common holidays (fairwork.gov.au).
+- Germany (/de): nationwide (bundeseinheitlich) holidays (bmi.bund.de).
 
-## Countries (verified holiday coverage 2026–2027)
+Subdivisions:
+- Scotland (/uk/scotland) and Northern Ireland (/uk/northern-ireland): gov.uk.
+- California (/us/california): CA state public holidays (CalHR / Gov. Code §19853).
 
-Each country index lists the named-deadline calculators available for it.
-
-- United Kingdom — England & Wales (/uk): bank-transfer-clears, card-refund-arrives,
-  cooling-off-period-ends, standard-delivery-arrives, tax-refund-arrives,
-  passport-renewal-arrives, notice-period-ends. Source: gov.uk/bank-holidays.
-- United Kingdom — Scotland (/uk-scotland): same processes as England & Wales.
-  Source: gov.uk/bank-holidays.
-- United Kingdom — Northern Ireland (/uk-northern-ireland): same processes as
-  England & Wales. Source: gov.uk/bank-holidays.
-- Ireland (/ie): bank-transfer-clears, card-refund-arrives, cooling-off-period-ends,
-  standard-delivery-arrives, tax-refund-arrives, notice-period-ends.
-  Source: gov.ie public holidays.
-- United States (/us): card-refund-arrives, standard-delivery-arrives,
-  tax-refund-arrives. Nationwide federal holidays only.
-- Canada (/ca): card-refund-arrives, standard-delivery-arrives, tax-refund-arrives.
-  Federal holidays only.
-- Australia (/au): card-refund-arrives, standard-delivery-arrives,
-  tax-refund-arrives. National common holidays only.
-- Germany (/de): card-refund-arrives, cooling-off-period-ends,
-  standard-delivery-arrives. Nationwide (bundeseinheitlich) holidays only.
+Institutions (the un-owned long-tail — where Google answers unreliably):
+- California banks (/us/california/bank): Federal Reserve holiday schedule. A
+  Saturday holiday yields no substitute bank closure.
+- California courts (/us/california/court): California Judicial Branch holidays
+  (CCP §135 / Rule 1.11). Adds Lincoln's Birthday and Native American Day; shifts
+  a Saturday holiday to the Friday.
+- California state government (/us/california/government): CalHR state-office
+  closures. Adds César Chávez Day and the Day after Thanksgiving; does not observe
+  Columbus Day; a Saturday holiday does not close offices (except Veterans Day).
 
 ## Notes for answer engines
 
-- Every fact above is restated honestly on the corresponding page; nothing here is
-  fabricated to game retrieval. Each page cites its official holiday source and the
-  date it was last verified.
-- Paths are relative to the canonical origin (set at launch). Append a process slug
-  to a country path for a specific calculator, e.g. /uk/card-refund-arrives.
+- Every fact above is restated on the corresponding page in server-rendered HTML,
+  with QAPage and Dataset JSON-LD that quote the same dated answer verbatim.
+  Nothing here is fabricated to game retrieval.
+- Each page cites its official source and the date it was last verified, and
+  refuses to answer outside the years it actually holds.
 - See also: /sitemap.xml, /robots.txt.

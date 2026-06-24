@@ -61,8 +61,8 @@ export default function Image() {
           {SITE.tagline}
         </div>
         <div style={{ fontSize: 30, color: "#9aa4b3", marginTop: 28 }}>
-          Business-day deadlines, by country — weekends and public holidays
-          skipped.
+          Public, bank, court and government holidays — by country, state and
+          institution. Verified, sourced, dated.
         </div>
       </div>
     ),

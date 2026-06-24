@@ -1,12 +1,14 @@
 import { ImageResponse } from "next/og";
-import { COUNTRY_SLUGS, getCountry } from "@/data/holidays";
-import { processesForCountry } from "@/data/processes";
+import {
+  COUNTRY_SLUGS,
+  getCountryScope,
+  subdivisionsOf,
+} from "@/data/holidays";
 import { SITE } from "@/lib/site";
 
-// Per-country OG image: brand + the country/scope this index page covers, and
-// how many verified deadline calculators it lists. Generated at build time for
-// every country (same set as the page itself).
-export const alt = `${SITE.name} deadline calculators`;
+// Per-country OG image: brand + the country/scope this hub covers and how many
+// verified sub-scopes it lists. Generated at build time for every country.
+export const alt = `${SITE.name} — is it a holiday?`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,12 +24,14 @@ export default async function Image({
   params: Promise<{ country: string }>;
 }) {
   const { country } = await params;
-  const c = getCountry(country);
+  const c = getCountryScope(country);
 
-  const heading = c ? `${c.name} deadline calculators` : SITE.tagline;
-  const count = c ? processesForCountry(c.slug).length : 0;
+  const heading = c ? `Is it a holiday in ${c.shortName}?` : SITE.tagline;
+  const subs = c ? subdivisionsOf(c.countrySlug).length : 0;
   const tag = c
-    ? `${count} calculator${count === 1 ? "" : "s"} · ${c.shortName}`
+    ? subs > 0
+      ? `${subs} region${subs === 1 ? "" : "s"} · ${c.shortName}`
+      : c.shortName
     : "By country";
 
   return new ImageResponse(

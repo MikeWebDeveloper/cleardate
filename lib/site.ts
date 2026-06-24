@@ -15,9 +15,9 @@ export function baseUrl(): string {
 
 export const SITE = {
   name: "ClearDate",
-  tagline: "Know exactly when your deadline lands",
+  tagline: "Is it a holiday today?",
   description:
-    "Free business-day deadline calculator: work out when a refund, cheque, delivery or cooling-off period actually comes due, skipping weekends and public holidays — by country.",
+    "Answer-first holiday checker: is it a public, bank, court or government holiday today — by country, state and institution? Verified, sourced and dated calendar facts, never a guessed answer.",
   // Canonical origin, env-driven via baseUrl(). Placeholder until Mike sets
   // NEXT_PUBLIC_SITE_URL to the real domain before launch.
   get url(): string {
@@ -25,7 +25,9 @@ export const SITE = {
   },
 } as const;
 
-/** A fixed "today" used for static generation so example answers are stable and
- * reproducible at build time. The interactive calculator uses the real today in
- * the browser; the server-rendered example just needs a deterministic anchor. */
-export const BUILD_TODAY = "2026-06-22"; // a Monday in coverage, deterministic
+/** A fixed "today" used for static generation so the answer the crawler sees is
+ * always a real, dated fact (never an undated "today"). Each leaf page renders
+ * its answer "as of" this date; a client-side script upgrades the headline if the
+ * visitor loads on a later day (progressive enhancement, never the source of
+ * truth). Bump on each daily rebuild. */
+export const BUILD_TODAY = "2026-06-24"; // a Wednesday in coverage, deterministic
